@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COVID-19 CT Severity Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="row bg-dark text-white p-3 mb-4">
+            <div class="col">
+                <h1><i class="fas fa-lungs me-2"></i>COVID-19 CT Severity Predictor</h1>
+                <p class="lead">Upload CT scan DICOM files for AI analysis of COVID-19 severity</p>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <div class="row">
+            <!-- Left column: Upload controls -->
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-upload me-2"></i>Upload CT Scan</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="dicomZip" class="form-label">Select DICOM ZIP file:</label>
+                                <input type="file" class="form-control" id="dicomZip" name="dicom_zip" accept=".zip">
+                                <div class="form-text">Please upload a ZIP file containing DICOM (.dcm) files from a CT scan.</div>
+                            </div>
+                            <button type="button" id="processButton" class="btn btn-primary w-100">
+                                <i class="fas fa-cogs me-2"></i>Process CT Scan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Processing statistics -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-bar me-2"></i>Processing Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <label class="fw-bold">Original CT Slices:</label>
+                            <span id="originalCount">-</span>
+                        </div>
+                        <div class="mb-2">
+                            <label class="fw-bold">Lung Slices (Identified):</label>
+                            <span id="separatedCount">-</span>
+                        </div>
+                        <div class="mb-2">
+                            <label class="fw-bold">Segmented Lung (for AI):</label>
+                            <span id="maskedCount">-</span>
+                        </div>
+                        <div class="mb-2">
+                            <label class="fw-bold">CT Score (% affected):</label>
+                            <span id="ctScore">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle column: Visualization -->
+            <div class="col-md-5">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-eye me-2"></i>CT Processing Visualization</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <!-- Original -->
+                            <div class="col-md-4">
+                                <div class="text-center mb-2">
+                                    <h6>Original CT</h6>
+                                </div>
+                                <div id="originalCtImage" class="ct-image-container mb-3">
+                                    <div class="placeholder-image">
+                                        <i class="fas fa-lungs fa-4x text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Separated -->
+                            <div class="col-md-4">
+                                <div class="text-center mb-2">
+                                    <h6>Lung Identification</h6>
+                                </div>
+                                <div id="separatedCtImage" class="ct-image-container mb-3">
+                                    <div class="placeholder-image">
+                                        <i class="fas fa-lungs fa-4x text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Masked -->
+                            <div class="col-md-4">
+                                <div class="text-center mb-2">
+                                    <h6>Lung Segmentation</h6>
+                                </div>
+                                <div id="maskedCtImage" class="ct-image-container mb-3">
+                                    <div class="placeholder-image">
+                                        <i class="fas fa-lungs fa-4x text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction results -->
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="card-title mb-0"><i class="fas fa-brain me-2"></i>AI Prediction Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="prediction-container text-center p-3" id="predictionContainer">
+                                    <h3 class="prediction-label" id="severityLabel">-</h3>
+                                    <div class="prediction-score" id="confidenceScore">
+                                        <div class="progress mb-2">
+                                            <div id="confidenceBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <p>Model Confidence: <span id="confidenceValue">-</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="severity-guide">
+                                    <h6>Severity Level Guide:</h6>
+                                    <div class="severity-level">
+                                        <span class="badge bg-success">Normal</span>
+                                        <span>No COVID-19 signs</span>
+                                    </div>
+                                    <div class="severity-level">
+                                        <span class="badge bg-info">Mild</span>
+                                        <span>Early signs, minimal involvement</span>
+                                    </div>
+                                    <div class="severity-level">
+                                        <span class="badge bg-warning text-dark">Moderate</span>
+                                        <span>Progressing disease, moderate involvement</span>
+                                    </div>
+                                    <div class="severity-level">
+                                        <span class="badge bg-danger">Severe</span>
+                                        <span>Advanced disease, extensive involvement</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: AI Report -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="card-title mb-0"><i class="fas fa-file-medical-alt me-2"></i>AI Generated Report</h5>
+                    </div>
+                    <div class="card-body">
+                        <pre id="aiReport" class="ai-report">Upload a CT scan to generate an AI report.</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <div id="loadingOverlay" class="loading-overlay d-none">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-light">Processing CT scan, please wait...</p>
+        </div>
+
+        <!-- Error modal -->
+        <div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Error</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="errorMessage"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="row bg-dark text-white p-3 mt-4">
+            <div class="col text-center">
+                <p>&copy; 2023 COVID-19 CT Severity Predictor | Powered by LungVisionAI</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html> 

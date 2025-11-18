@@ -1,0 +1,75 @@
+﻿# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+eggs/
+parts/
+sdist/
+develop-eggs/
+.eggs/
+*.egg-info/
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+.tox/
+*.cover
+coverage.xml
+.pytest_cache/
+
+# Virtualenv
+venv/
+ENV/
+env/
+.env
+.venv/
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer artifacts
+*.egg-info/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Logs
+*.log
+
+# Sensitive or large project folders
+# top-level virtual envs
+/covid_ct_env/
+/venv/
+
+# per-component virtualenvs and build artifacts
+/web_interface/covid_ct_env/
+/model_checkpoints/
+/data/
+
+# web uploads and generated images
+/web_interface/temp_upload/
+/web_interface/static/processed_ct_images/
+

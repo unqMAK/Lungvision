@@ -1,0 +1,127 @@
+/* 
+   COVID-19 CT Severity Predictor Web Interface
+   Custom CSS Styles 
+*/
+
+/* General styles */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* CT image containers */
+.ct-image-container {
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    overflow: hidden;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #000;
+}
+
+.ct-image-container img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.placeholder-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    background-color: #f8f9fa;
+    color: #6c757d;
+}
+
+/* AI Report styles */
+.ai-report {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 600px;
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+
+/* Prediction container */
+.prediction-container {
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    background-color: #f8f9fa;
+}
+
+.prediction-label {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.prediction-label.normal {
+    color: #198754; /* green */
+}
+
+.prediction-label.mild {
+    color: #0dcaf0; /* info blue */
+}
+
+.prediction-label.moderate {
+    color: #ffc107; /* warning yellow */
+}
+
+.prediction-label.severe {
+    color: #dc3545; /* danger red */
+}
+
+/* Severity guide */
+.severity-guide {
+    padding: 10px;
+}
+
+.severity-level {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.severity-level .badge {
+    width: 70px;
+    margin-right: 10px;
+}
+
+/* Loading overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .ct-image-container {
+        height: 150px;
+        margin-bottom: 15px;
+    }
+    
+    .prediction-label {
+        font-size: 1.5rem;
+    }
+    
+    .ai-report {
+        max-height: 300px;
+    }
+} 
